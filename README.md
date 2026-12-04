@@ -6,30 +6,10 @@ This repository contains the analysis code for two research questions on the
 
 | RQ  | Topic                                                         | Code                       |
 |-----|---------------------------------------------------------------|----------------------------|
-| RQ1 | How widely are identical skills shared across repositories?   | `research_question_1.ipynb` |
-| RQ2 | Do skills bundle executable scripts, and are they copied more?| `research_question_2.py`    |
+| RQ1 | What share of agent skills exists in only one GitHub repository, and what share is copied into other repositories? | `research_question_1.ipynb` |
+| RQ2 | How often do skills bundle executable files, and how widely are these skills copied? | `research_question_2.py`  |
 
 ---
-
-## Repository layout
-
-```
-.
-├── research_question_1.ipynb        # RQ1 notebook
-├── research_question_2.py           # RQ2 script
-├── data/
-│   └── gitskills_content_reach.csv  # RQ1: one row per distinct content hash
-├── figures/
-│   └── gitskills_content_reach.pdf  # RQ1: reach chart
-└── results/                         # RQ2 outputs
-    ├── rq2_results.txt
-    ├── rq2_scripts_by_reuse_level.csv
-    ├── rq2_executable_types.csv
-    ├── rq2_top_skills_with_scripts.csv
-    ├── fig1_scripts_by_reuse_level.png
-    ├── fig2_executable_types.png
-    └── fig3_top_copied_skills_with_scripts.png
-```
 
 ## Data
 
@@ -55,12 +35,11 @@ An internet connection is required (data is streamed from Hugging Face).
 - **RQ1:** open `research_question_1.ipynb` and run all cells. The first run asks for a Hugging Face login
   if no token is found, and caches the data in `.cache/`. Set the environment variable
   `GITSKILLS_REVISION` to pin a specific dataset revision (default: `refs/convert/parquet`).
-- **RQ2:** `python research_question_2.py`. Use `--inspect` to print the columns of both tables instead
-  of running the analysis. Outputs are written to `results/`.
+- **RQ2:** `python research_question_2.py`. Outputs are written to `results/`.
 
 ---
 
-## RQ1: How widely are skills copied across repositories?
+## RQ1: Copies of agent skills across repositories
 
 ### Question
 
@@ -120,39 +99,31 @@ Most of these look like general-purpose skills (design, debugging, testing, docu
 Testing whether general-purpose skills really have a greater reach than task-specific ones would
 require a documented classification of skills on a suitable sample, which we did not perform.
 
-### Threats to validity
-
-- **Only identical copies are detected.** Skills are matched by exact content hash, so an edited copy
-  counts as a different skill. Our reuse figures are therefore a lower bound on true reuse.
-- **Provenance is unknown.** Shared content can come from forks or common templates, and the counts do
-  not show where a skill originated or in which direction it was copied.
-
 ---
 
-## RQ2: Do skills bundle executable scripts, and are they copied more?
+## RQ2: Popularity and copies of skills with executable files
 
 ### Question
 
-**How often do skills bundle executable scripts, which types of scripts, and are skills with scripts
-copied more widely than skills without?**
+**How often do skills bundle executable files, and how widely are these skills copied?**
 
 ### Methodology
 
-**Preprocessing**
+1. First load seven columns of the artifacts table: the repository, the path, the content
+   hash (file_sha), dedup_primary, composition_fetched, has_scripts, and the skill name. No filter is
+   applied at this stage, so the table contains all 3,797,117 SKILL.md files.
+2. Count the copies of each skill. For each content hash, we count the number of distinct repositories
+   that contain a file with that hash. This count is computed on all 3.8 million files (so no copy is
+   missed) and several copies inside the same repository count only once.
+3. Define the "widely copied" threshold as the top 1% of distinct contents ranked by number of copies,
+   which corresponds to 13 repositories or more. 
+4. keep one row per distinct skill. We first select one representative per content hash (dedup_primary = 1),
+   which gives 1,877,981 distinct skills. We then remove the skills whose folder was not collected
+   (composition_fetched = 1), because we cannot tell whether they contain scripts. This removes 1,544 skills,
+   less than 0.1%, and leaves 1,876,437 skills. The result is a table with one row per distinct skill, its
+   number of copies, and its reuse level. Of these skills, 1,570,707 are unique (found in a single repository),
+   285,841 are rarely copied (2 to 12 repositories), and 19,889 are widely copied (13 repositories or more). 
 
-1. **Load.** We load seven columns of the `artifacts` table: the repository, the path, the content hash
-   (`file_sha`), `dedup_primary`, `composition_fetched`, `has_scripts`, and the skill name. No filter is
-   applied at this stage, so the table contains all 3,797,117 `SKILL.md` files.
-2. **Count copies.** For each content hash, we count the number of distinct repositories that contain a
-   file with that hash. This is computed on all 3.8 million files (so no copy is missed), and several
-   copies inside the same repository count only once.
-3. **"Widely copied" threshold.** We define "widely copied" as the top 1% of distinct contents ranked by
-   number of copies, which corresponds to **13 repositories or more** (same threshold as RQ1's top 1%
-   logic, applied to the number of copies).
-4. **One row per distinct skill.** We select one representative per content hash (`dedup_primary = 1`),
-   which gives 1,877,981 distinct skills. We then keep only the skills whose folder was collected
-   (`composition_fetched = 1`), because for the others we cannot tell whether they contain scripts. This
-   removes 1,544 skills (less than 0.1%) and leaves **1,876,437 skills**.
 
 The result is a table with one row per distinct skill, its number of copies and its reuse level:
 
@@ -162,55 +133,15 @@ The result is a table with one row per distinct skill, its number of copies and 
 | Rarely copied    | 2 to 12 repositories    | 285,841   |
 | Widely copied    | 13 repositories or more | 19,889    |
 
-**Executable files.** For each representative skill, we look at the files stored next to its `SKILL.md`
-(`artifact_siblings` table) and classify them by extension:
-
-| Type       | Extensions                    |
-|------------|-------------------------------|
-| Python     | `.py`                         |
-| Shell      | `.sh`, `.bash`, `.zsh`        |
-| JS/TS      | `.js`, `.mjs`, `.cjs`, `.ts`  |
-| PowerShell | `.ps1`                        |
-| Ruby, Go, Perl | `.rb`, `.go`, `.pl` (grouped as "Other" in Figure 2) |
-
-**Analysis**
-
-- *Part 1, prevalence:* share of skills with `has_scripts`, breakdown by script type (a skill can
-  contain several types), and number of executable files per skill (median and IQR).
-- *Part 2, reuse:*
-  - copy counts of skills with vs. without scripts: Mann-Whitney U test, with Cliff's delta as effect size;
-  - share of skills copied in at least 2 repositories, with vs. without scripts: chi-square test,
-    with Cramér's V;
-  - share of skills with scripts per reuse level (unique / rarely / widely copied): chi-square test,
-    with Cramér's V;
-  - number of repositories containing at least one skill with scripts;
-  - the ten most copied skills with scripts.
-
-Effect-size labels use Romano et al. thresholds for Cliff's delta and Cohen's thresholds (adjusted to the
-table size) for Cramér's V.
-
-### Results
-
-> To be completed from `results/rq2_results.txt`.
-
-- Prevalence of skills bundling scripts: **[X]%** ([N] skills)
-- Most common script type: **[type]** ([X]% of skills with scripts); executable files per skill: median [X], IQR [[Q1]–[Q3]]
-- Copies per skill, with scripts vs. without: median [X] vs. [X] (Mann-Whitney U, p = [..], Cliff's delta = [..], [magnitude])
-- Copied in at least 2 repositories: [X]% with scripts vs. [X]% without (chi-square, p = [..], Cramér's V = [..])
-- Share of skills with scripts by reuse level: unique [X]%, rarely copied [X]%, widely copied [X]%
-- Repositories containing at least one skill with scripts: [N] of [N] ([X]%)
-
-Figures: `fig1_scripts_by_reuse_level.png`, `fig2_executable_types.png`,
-`fig3_top_copied_skills_with_scripts.png`.
 
 ### Threats to validity
 
-- **Identical copies only** (as in RQ1): edited copies are counted as different skills.
-- **Scripts are detected by file extension.** Scripts without an extension, or with an extension outside
-  the list above, are missed, and a file with a listed extension is not necessarily executed by the skill.
-- **Skills without collected folders are excluded** (1,544 skills, less than 0.1%), because their
-  composition is unknown.
-- **One representative per content.** A skill's folder is taken from a single repository (the first by
-  name). Identical `SKILL.md` files in other repositories may be bundled with different scripts.
-- **Large samples make p-values tiny.** With about 1.9 million skills, almost any difference is
-  statistically significant, so conclusions rely on the effect sizes (Cliff's delta, Cramér's V).
+- Only identical copies are grouped, so a slightly modified copy counts as a distinct skill; the two
+  versions of PDF illustrate how this underestimates the reach of a template.
+- Bundled files are only collected for one representative per distinct content, so whether or not scripts
+  differ between copies is not observed.
+- We identify executables by file extension; a bundled script is not necessarily executed by the agent, and
+  has_scripts relies on the dataset’s own classification.
+- GitSkills covers public repositories only and is a lower bound of the population, however it is a large
+  dataset and we found similar results as other researches which give confidence in the representativeness of
+  the dataset.
