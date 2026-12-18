@@ -1,0 +1,8 @@
+exec_type,n_skills,% of skills with scripts
+Python,142782,66.6
+Shell,58503,27.3
+JS/TS,46813,21.8
+PowerShell,6325,2.9
+Go,1812,0.8
+Ruby,507,0.2
+Perl,40,0.0

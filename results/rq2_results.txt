@@ -1,0 +1,45 @@
+Distinct skills (representatives): 1,877,981
+Distinct skills analysed (folder collected): 1,876,437
+'Widely copied' threshold (top 1.0%): >= 13 repositories
+
+ Part 1: how often do skills bundle executables? 
+Prevalence of has_scripts: 11.4% (214,507 skills)
+Breakdown by type (a skill can contain several types):
+ exec_type  n_skills  % of skills with scripts
+    Python    142782                      66.6
+     Shell     58503                      27.3
+     JS/TS     46813                      21.8
+PowerShell      6325                       2.9
+        Go      1812                       0.8
+      Ruby       507                       0.2
+      Perl        40                       0.0
+Executable files per skill (skills with scripts): median 2, IQR [1–4]
+
+ Part 2: how widely are skills with scripts copied? 
+With scripts: copies median 1, IQR [1–1], n=214,507
+Without scripts: copies median 1, IQR [1–1], n=1,661,930
+Mann-Whitney U = 177,883,776,324, p = 1.64e-02; Cliff's delta = -0.002 (negligible)
+With scripts copied in >= 2 repositories: 33,856 of 214,507 skills (15.8%)
+Without scripts copied in >= 2 repositories: 271,874 of 1,661,930 skills (16.4%)
+Chi-square = 46.1, p = 1.10e-11; Cramér's V = 0.005 (negligible)
+
+% with scripts by reuse level:
+reuse_level
+1. Unique           11.5
+2. Rarely copied    10.7
+3. Widely copied    16.2
+Chi-square = 608.1, df = 2, p = 9.14e-133; Cramér's V = 0.018 (negligible)
+Repositories containing at least one skill with scripts: 83,062 of 282,200 (29.4%)
+
+ Top 10 most copied skills with scripts 
+               skill  repositories script_types
+      webapp-testing           781       Python
+                 pdf           661       Python
+systematic-debugging           656 JS/TS, Shell
+                pptx           564       Python
+         mcp-builder           555       Python
+                xlsx           554       Python
+       skill-creator           532       Python
+                 pdf           493       Python
+                docx           472       Python
+   slack-gif-creator           469       Python
