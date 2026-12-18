@@ -6,8 +6,8 @@ This repository contains the analysis code for two research questions on the
 
 | RQ  | Topic                                                         | Code                       |
 |-----|---------------------------------------------------------------|----------------------------|
-| RQ1 | What share of agent skills exists in only one GitHub repository, and what share is copied into other repositories? | `research_question_1.ipynb` |
-| RQ2 | How often do skills bundle executable files, and how widely are these skills copied? | `research_question_2.py`  |
+| RQ1 | How prevalent and how concentrated is the copying of agent skills across GitHub repositories? | `research_question_1.ipynb` |
+| RQ2 | Are skills that bundle executable scripts copied differently from instruction-only skills? | `research_question_2.py`  |
 
 ---
 
