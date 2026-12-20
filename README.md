@@ -31,12 +31,12 @@ An internet connection is required (data is streamed from Hugging Face).
 
 - **RQ1:** open `research_question_1.ipynb` and run all cells. The first run asks for a Hugging Face login
   if no token is found, and caches the data in `.cache/`. Set the environment variable
-  `GITSKILLS_REVISION` to pin a specific dataset revision (default: `refs/convert/parquet`).
-- **RQ2:** `python research_question_2.py`. Outputs are written to `results/`.
+  `GITSKILLS_REVISION` to pin a specific dataset revision (default: `refs/convert/parquet`). Outputs are written to `results/`.
+- **RQ2:** open `research_question_2.ipynb` and run all cells. Outputs are written to `results/`.
 
 ---
 
-## RQ1: Copies of agent skills across repositories
+## RQ1: How prevalent and how concentrated is the copying of agent skills across GitHub repositories?
 
 ### Methodology
 1. Load 4 columns of `artifacts`: repository, content hash, skill name, `dedup_primary`.
@@ -77,7 +77,7 @@ An internet connection is required (data is streamed from Hugging Face).
 
 Most of these look general-purpose (design, debugging, testing, document handling); we did not classify skills systematically, so this is an observation, not a tested result.
 
-## RQ2: Skills with executable scripts
+## RQ2: Are skills that bundle executable scripts copied differently from instruction-only skills?
 
 ### Methodology
 1. Load 7 columns of `artifacts` for all 3,797,117 files: repository, path, hash, `dedup_primary`, `composition_fetched`, `has_scripts`, name.
