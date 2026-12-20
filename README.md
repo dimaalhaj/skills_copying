@@ -6,7 +6,7 @@ Analysis code for two research questions on the [mvaccargiu/gitskills](https://h
 | RQ  | Topic                                                         | Code                       |
 |-----|---------------------------------------------------------------|----------------------------|
 | RQ1 | How prevalent and how concentrated is the copying of agent skills across GitHub repositories? | `research_question_1.ipynb` |
-| RQ2 | Are skills that bundle executable scripts copied differently from instruction-only skills? | `research_question_2.py`  |
+| RQ2 | Are skills that bundle executable scripts copied differently from instruction-only skills? | `research_question_2.ipynb`  |
 
 ---
 
